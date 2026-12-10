@@ -24,7 +24,7 @@ export async function getProducts(req: Request, res: Response): Promise<void> {
       const singularUnhyphenated = unhyphenatedNorm.endsWith('s') ? unhyphenatedNorm.slice(0, -1) : unhyphenatedNorm;
       const pluralUnhyphenated = unhyphenatedNorm.endsWith('s') ? unhyphenatedNorm : unhyphenatedNorm + 's';
 
-      whereClause.OR = [
+      const catConditions: any[] = [
         { category: { equals: catStr, mode: 'insensitive' } },
         { category: { equals: catNorm, mode: 'insensitive' } },
         { category: { equals: unhyphenated, mode: 'insensitive' } },
@@ -34,6 +34,34 @@ export async function getProducts(req: Request, res: Response): Promise<void> {
         { category: { equals: singularUnhyphenated, mode: 'insensitive' } },
         { category: { equals: pluralUnhyphenated, mode: 'insensitive' } },
       ];
+
+      if (["men's jewellery", "men's", 'mens', 'mens jewellery', 'mens-jewellery'].includes(catNorm)) {
+        catConditions.push(
+          { category: { equals: "Men's", mode: 'insensitive' } },
+          { category: { equals: "Men's Jewellery", mode: 'insensitive' } },
+          { collection: { equals: "Men's Jewellery", mode: 'insensitive' } },
+          { collection: { equals: "Men's", mode: 'insensitive' } },
+          { gender: { equals: 'Men', mode: 'insensitive' } }
+        );
+      } else if (['kids jewellery', 'kids', 'kids-jewellery'].includes(catNorm)) {
+        catConditions.push(
+          { category: { equals: 'Kids Jewellery', mode: 'insensitive' } },
+          { category: { equals: 'Kids', mode: 'insensitive' } },
+          { category: { equals: 'kids earrings', mode: 'insensitive' } },
+          { collection: { equals: 'Kids', mode: 'insensitive' } },
+          { gender: { equals: 'Kids', mode: 'insensitive' } },
+          { ageGroup: { equals: 'Kids', mode: 'insensitive' } }
+        );
+      } else if (['jewellery sets', 'jewellery set', 'jewellery-sets'].includes(catNorm)) {
+        catConditions.push(
+          { category: { equals: 'Choker set', mode: 'insensitive' } },
+          { category: { equals: 'Long-Short Haram', mode: 'insensitive' } },
+          { category: { equals: 'Combo', mode: 'insensitive' } },
+          { category: { equals: 'Haaram', mode: 'insensitive' } }
+        );
+      }
+
+      whereClause.OR = catConditions;
     }
 
     if (collection) {

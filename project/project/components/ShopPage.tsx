@@ -54,13 +54,43 @@ const colorOptions = [
 
 const priceOptions = ['Under ₹500', '₹500–₹999', '₹1,000–₹1,999', '₹2,000+'];
 
-const isStrictCategoryMatch = (productCategory: string, targetCategory: string) => {
+const isStrictCategoryMatch = (productOrCategory: any, targetCategory: string) => {
   if (!targetCategory) return true;
   const target = targetCategory.trim().toLowerCase();
   const targetSingular = target.endsWith('s') ? target.slice(0, -1) : target;
   const targetPlural = target.endsWith('s') ? target : target + 's';
 
-  const pCat = (productCategory || '').trim().toLowerCase();
+  const isObj = productOrCategory && typeof productOrCategory === 'object';
+  const pCat = (isObj ? productOrCategory.category || '' : String(productOrCategory || '')).trim().toLowerCase();
+  const pCol = (isObj ? productOrCategory.collection || '' : '').trim().toLowerCase();
+  const pGender = (isObj ? productOrCategory.gender || '' : '').trim().toLowerCase();
+  const pAgeGroup = (isObj ? productOrCategory.ageGroup || '' : '').trim().toLowerCase();
+
+  if (["men's jewellery", "men's", 'mens', 'mens jewellery'].includes(target)) {
+    return (
+      pCat === "men's" ||
+      pCat === "men's jewellery" ||
+      pCol === "men's jewellery" ||
+      pCol === "men's" ||
+      pGender === 'men'
+    );
+  }
+
+  if (['kids jewellery', 'kids'].includes(target)) {
+    return (
+      pCat === 'kids jewellery' ||
+      pCat === 'kids' ||
+      pCat === 'kids earrings' ||
+      pCol === 'kids' ||
+      pGender === 'kids' ||
+      pAgeGroup === 'kids'
+    );
+  }
+
+  if (['jewellery sets', 'jewellery set'].includes(target)) {
+    return ['jewellery sets', 'jewellery set', 'choker set', 'long-short haram', 'combo', 'haaram'].includes(pCat);
+  }
+
   const pCatSingular = pCat.endsWith('s') ? pCat.slice(0, -1) : pCat;
   const pCatPlural = pCat.endsWith('s') ? pCat : pCat + 's';
 
@@ -232,7 +262,7 @@ export function ShopPage({
         if (isMounted) {
           if (res && Array.isArray(res.products)) {
             const strictFiltered = (category
-              ? res.products.filter((p: any) => isStrictCategoryMatch(p.category, category))
+              ? res.products.filter((p: any) => isStrictCategoryMatch(p, category))
               : res.products
             ).filter((p: any) => (p.stock ?? 0) > 0);
             setItems(strictFiltered);
@@ -255,7 +285,7 @@ export function ShopPage({
 
           const filteredFallback = fallbackProducts.filter((p) => {
             if ((p.stock ?? 0) <= 0) return false;
-            if (category && !isStrictCategoryMatch(p.category, category)) return false;
+            if (category && !isStrictCategoryMatch(p, category)) return false;
             if (collection && !matchesCollection(p, collection)) return false;
             return true;
           });
