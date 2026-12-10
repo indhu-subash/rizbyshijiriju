@@ -22,6 +22,9 @@ export const INITIAL_COLLECTIONS = [
   { name: 'Fancy', sortOrder: 17, description: 'Trendy fashion jewellery.' },
   { name: 'Gold Covering & Micro Plated', sortOrder: 18, description: 'Micro plated gold finish jewellery.' },
   { name: 'RIZ House of Fashion', sortOrder: 19, description: 'Exclusive house designs and couture edits.' },
+  { name: 'Watches', sortOrder: 20, description: 'Luxury and everyday watches collection.' },
+  { name: 'Jadayu Collections', sortOrder: 21, description: 'Discover the distinctive elegance of Jadayu Collections, featuring statement jewellery crafted to make every occasion memorable.', image: '/jadayu-collections.jpg' },
+  { name: 'Mangalsutras', sortOrder: 22, description: 'Discover elegant mangalsutras that blend traditional charm with timeless style.', image: '/mangalsutras-collection.png' },
 ];
 
 export function generateSlug(name: string): string {
@@ -38,25 +41,22 @@ export function generateSlug(name: string): string {
  * Ensure default collections exist in DB
  */
 export async function ensureDefaultCollections(): Promise<void> {
-  const count = await prisma.collection.count();
-  if (count === 0) {
-    for (const col of INITIAL_COLLECTIONS) {
-      const slug = generateSlug(col.name);
-      const existing = await prisma.collection.findFirst({
-        where: { OR: [{ slug }, { name: { equals: col.name, mode: 'insensitive' } }] },
-      });
+  for (const col of INITIAL_COLLECTIONS) {
+    const slug = generateSlug(col.name);
+    const existing = await prisma.collection.findFirst({
+      where: { OR: [{ slug }, { name: { equals: col.name, mode: 'insensitive' } }] },
+    });
 
-      if (!existing) {
-        await prisma.collection.create({
-          data: {
-            name: col.name,
-            slug,
-            description: col.description,
-            sortOrder: col.sortOrder,
-            isActive: true,
-          },
-        });
-      }
+    if (!existing) {
+      await prisma.collection.create({
+        data: {
+          name: col.name,
+          slug,
+          description: col.description,
+          sortOrder: col.sortOrder,
+          isActive: true,
+        },
+      });
     }
   }
 }
@@ -73,7 +73,7 @@ export async function getActiveCollections(req: Request, res: Response): Promise
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
       include: {
         _count: {
-          select: { products: true },
+          select: { products: { where: { isActive: true } } },
         },
       },
     });
@@ -132,12 +132,22 @@ export async function getCollectionBySlug(req: Request, res: Response): Promise<
   try {
     const { slug } = req.params;
 
+    const lowerSlug = slug.toLowerCase();
+    const isMensAlias = lowerSlug === 'mens' || lowerSlug === "men's";
+
     const collection = await prisma.collection.findFirst({
       where: {
-        OR: [{ id: slug }, { slug: slug.toLowerCase() }, { name: { equals: slug, mode: 'insensitive' } }],
+        OR: [
+          { id: slug },
+          { slug: lowerSlug },
+          { name: { equals: slug, mode: 'insensitive' } },
+          ...(isMensAlias
+            ? [{ slug: 'mens-jewellery' }, { name: { equals: "Men's Jewellery", mode: 'insensitive' as const } }]
+            : []),
+        ],
       },
       include: {
-        _count: { select: { products: true } },
+        _count: { select: { products: { where: { isActive: true } } } },
       },
     });
 

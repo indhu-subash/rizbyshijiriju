@@ -66,6 +66,10 @@ export async function getProducts(req: Request, res: Response): Promise<void> {
         const slugified = lowerCol.replace(/['’]/g, '').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-');
         const unhyphenated = colStr.replace(/-/g, ' ').trim();
 
+        const isMensQuery = ['mens', "men's", 'men', 'for him', "men's jewellery", 'mens jewellery', 'mens-jewellery'].includes(lowerCol) || slugified === 'mens' || slugified === 'mens-jewellery';
+        const isKidsQuery = ['kids', 'kids jewellery', 'kids-jewellery', 'little treasures'].includes(lowerCol) || slugified === 'kids' || slugified === 'kids-jewellery';
+        const isHairQuery = ['hair accessories', 'hair-accessories'].includes(lowerCol) || slugified === 'hair-accessories';
+
         const targetCollection = await prisma.collection.findFirst({
           where: {
             OR: [
@@ -73,6 +77,13 @@ export async function getProducts(req: Request, res: Response): Promise<void> {
               { slug: slugified },
               { name: { equals: colStr, mode: 'insensitive' } },
               { name: { equals: unhyphenated, mode: 'insensitive' } },
+              ...(isMensQuery
+                ? [
+                    { slug: 'mens-jewellery' },
+                    { name: { equals: "Men's Jewellery", mode: 'insensitive' as const } },
+                    { name: { equals: "Men's", mode: 'insensitive' as const } },
+                  ]
+                : []),
             ],
           },
         });
@@ -88,6 +99,22 @@ export async function getProducts(req: Request, res: Response): Promise<void> {
         colConditions.push({ collection: { equals: unhyphenated, mode: 'insensitive' } });
         colConditions.push({ tags: { has: colStr.toLowerCase() } });
         colConditions.push({ tags: { has: unhyphenated.toLowerCase() } });
+
+        if (isMensQuery) {
+          colConditions.push({ collection: { equals: "Men's Jewellery", mode: 'insensitive' } });
+          colConditions.push({ collection: { equals: "Men's", mode: 'insensitive' } });
+          colConditions.push({ category: { equals: "Men's Jewellery", mode: 'insensitive' } });
+          colConditions.push({ category: { equals: "Men's", mode: 'insensitive' } });
+          colConditions.push({ gender: { equals: 'Men', mode: 'insensitive' } });
+          colConditions.push({ tags: { hasSome: ["men's", 'mens', "men's jewellery", 'mens-jewellery', 'men'] } });
+        } else if (isKidsQuery) {
+          colConditions.push({ gender: { equals: 'Kids', mode: 'insensitive' } });
+          colConditions.push({ ageGroup: { equals: 'Kids', mode: 'insensitive' } });
+          colConditions.push({ category: { equals: 'Kids Jewellery', mode: 'insensitive' } });
+          colConditions.push({ category: { equals: 'Kids', mode: 'insensitive' } });
+        } else if (isHairQuery) {
+          colConditions.push({ category: { equals: 'Hair Accessories', mode: 'insensitive' } });
+        }
 
         if (whereClause.OR) {
           whereClause.AND = [{ OR: whereClause.OR }, { OR: colConditions }];

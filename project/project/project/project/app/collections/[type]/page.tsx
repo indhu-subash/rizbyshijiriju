@@ -48,8 +48,15 @@ export default async function Page({ params }: { params: Promise<{ type: string 
     'mens': {
       title: 'For Him',
       description: 'Refined jewellery for everyday confidence.',
-      dbCollectionName: "Men's",
-      filter: (p) => p.collection === "Men's" || p.gender === 'Men',
+      dbCollectionName: "Men's Jewellery",
+      filter: (p) => p.collection === "Men's Jewellery" || p.collection === "Men's" || p.gender === 'Men',
+      image: '/mens-collection.png',
+    },
+    'mens-jewellery': {
+      title: 'For Him',
+      description: 'Refined jewellery for everyday confidence.',
+      dbCollectionName: "Men's Jewellery",
+      filter: (p) => p.collection === "Men's Jewellery" || p.collection === "Men's" || p.gender === 'Men',
       image: '/mens-collection.png',
     },
     'kids': {
@@ -122,6 +129,13 @@ export default async function Page({ params }: { params: Promise<{ type: string 
       filter: (p) => p.collection === 'Jadayu Collections',
       image: '/jadayu-collections.jpg',
     },
+    'mangalsutras': {
+      title: 'Mangalsutras',
+      description: 'Discover elegant mangalsutras that blend traditional charm with timeless style.',
+      dbCollectionName: 'Mangalsutras',
+      filter: (p) => p.collection === 'Mangalsutras',
+      image: '/mangalsutras-collection.png',
+    },
   };
 
   const config = configs[type];
@@ -138,10 +152,12 @@ export default async function Page({ params }: { params: Promise<{ type: string 
     if (colRes.ok) {
       const colData = await colRes.json();
       if (colData && colData.collection) {
-        title = colData.collection.name;
+        if (!config) {
+          title = colData.collection.name;
+          if (colData.collection.description) description = colData.collection.description;
+          if (colData.collection.image) image = colData.collection.image;
+        }
         dbCollectionName = colData.collection.name;
-        if (colData.collection.description) description = colData.collection.description;
-        if (colData.collection.image) image = colData.collection.image;
       }
     }
   } catch (err) {

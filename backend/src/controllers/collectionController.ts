@@ -132,9 +132,19 @@ export async function getCollectionBySlug(req: Request, res: Response): Promise<
   try {
     const { slug } = req.params;
 
+    const lowerSlug = slug.toLowerCase();
+    const isMensAlias = lowerSlug === 'mens' || lowerSlug === "men's";
+
     const collection = await prisma.collection.findFirst({
       where: {
-        OR: [{ id: slug }, { slug: slug.toLowerCase() }, { name: { equals: slug, mode: 'insensitive' } }],
+        OR: [
+          { id: slug },
+          { slug: lowerSlug },
+          { name: { equals: slug, mode: 'insensitive' } },
+          ...(isMensAlias
+            ? [{ slug: 'mens-jewellery' }, { name: { equals: "Men's Jewellery", mode: 'insensitive' as const } }]
+            : []),
+        ],
       },
       include: {
         _count: { select: { products: { where: { isActive: true } } } },

@@ -27,7 +27,7 @@ const collections = [
   'Anti-Tarnish',
   'Traditional',
   'Bridal',
-  "Men's",
+  "Men's Jewellery",
   'Kids',
   'Hair Accessories',
   'Watches',
@@ -37,6 +37,8 @@ const collections = [
   'Fancy',
   'Gold Covering & Micro Plated',
   'RIZ House of Fashion',
+  'Jadayu Collections',
+  'Mangalsutras',
 ];
 
 const colorOptions = [
