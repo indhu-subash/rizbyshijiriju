@@ -15,6 +15,9 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.rizbyshijiriju.com'),
+  alternates: {
+    canonical: './',
+  },
   title: {
     default: 'Riz by Shijiriju — Jewellery made for every chapter',
     template: '%s | Riz by Shijiriju',
