@@ -14,14 +14,37 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.rizbyshijiriju.com'),
   title: {
     default: 'Riz by Shijiriju — Jewellery made for every chapter',
     template: '%s | Riz by Shijiriju',
   },
   description: 'Contemporary jewellery designed to become part of your everyday.',
+  manifest: '/manifest.webmanifest',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icon-96x96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512x512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   openGraph: {
     title: 'Riz by Shijiriju',
     description: 'Affordable luxury jewellery for every chapter.',
+    url: 'https://www.rizbyshijiriju.com',
+    siteName: 'Riz by Shijiriju',
+    images: [
+      {
+        url: '/logo.png',
+        width: 1254,
+        height: 1254,
+        alt: 'Riz by Shijiriju Logo',
+      },
+    ],
   },
 };
 
@@ -43,6 +66,28 @@ export default function RootLayout({
           id="gtm-script"
           strategy="afterInteractive"
           src="https://www.googletagmanager.com/gtm.js?id=GTM-K5QC5C28"
+        />
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([
+              {
+                '@context': 'https://schema.org',
+                '@type': 'Organization',
+                name: 'Riz by Shijiriju',
+                url: 'https://www.rizbyshijiriju.com',
+                logo: 'https://www.rizbyshijiriju.com/icon-512x512.png',
+              },
+              {
+                '@context': 'https://schema.org',
+                '@type': 'WebSite',
+                name: 'Riz by Shijiriju',
+                alternateName: 'rizbyshijiriju.com',
+                url: 'https://www.rizbyshijiriju.com',
+              },
+            ]),
+          }}
         />
       </head>
 
